@@ -7,3 +7,6 @@ __pycache__/
 *.bundle
 *.zip
 scratch/
+
+# Reproducible arrays are included once in the checkpoint, outside Git.
+results/*.npz
