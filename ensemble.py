@@ -33,7 +33,8 @@ def joint(theta,x):
     """Normalized 4-state forward/backward. Used in the bounded parameter regime."""
     h,j,k=np.asarray(theta,float)
     x=np.asarray(x,float);B,L=x.shape
-    if L<1 or max(abs(h),abs(j),abs(k))>30 or np.any(np.abs(x)>1):raise ValueError('outside tested parameter range')
+    if L<1 or not np.isfinite(x).all() or np.any(np.abs(x)>1) or not np.isfinite(theta).all():raise ValueError('invalid input')
+    if max(abs(h),abs(j),abs(k))>25:return log_joint(theta,x)
     transfer=np.exp(j*BOND+k*WALL)
     nodes=np.exp(h*x.T[:,:,None]*S)
     alpha=np.empty_like(nodes);logz=np.zeros(B)
@@ -117,3 +118,24 @@ def mean_field(theta,x,steps=80):
         elbo=(h*x*m+j*m*g*minus(m)+k*g*minus(g)).sum(1)+entropy(m)+entropy(g)
         win=elbo>best;out[win]=m[win];best[win]=elbo[win]
     return out
+
+def log_joint(theta,x):
+    """Extreme-coupling fallback, all reductions in log coordinates."""
+    from scipy.special import logsumexp,softmax
+    h,j,k=theta
+    B,L=x.shape
+    T=j*BOND+k*WALL
+    nodes=h*x.T[:,:,None]*S
+    f=[nodes[0]]
+    for v in nodes[1:]:
+        f.append(v+logsumexp(f[-1][:,:,None]+T,axis=1))
+    r=np.zeros((B,4));stat=np.zeros((B,3));m=np.empty_like(x,dtype=float)
+    for i in reversed(range(L)):
+        m[:,i]=softmax(f[i]+r,axis=1)@S
+        if i:
+            weight=T+(r+nodes[i])[:,None,:]
+            prob=softmax(f[i-1][:,:,None]+weight,axis=(1,2))
+            stat[:,1]+=(prob*BOND).sum((1,2));stat[:,2]+=(prob*WALL).sum((1,2))
+            r=logsumexp(weight,axis=2)
+    stat[:,0]=(m*x).sum(1)
+    return logsumexp(f[-1],axis=1),m,stat
