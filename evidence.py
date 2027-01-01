@@ -6,6 +6,9 @@ from sklearn.metrics import roc_auc_score
 from experiment import SEEDS,data,corrupt,scores,D
 from ensemble import joint,infer
 def mix(theta,x):
+    x=np.asarray(x,float)
+    if x.ndim!=2 or x.shape[1]<1 or not np.isin(x,[-1.,0.,1.]).all():
+        raise ValueError('expect nonempty {-1,0,1} chains')
     h,j,k=theta
     n,L=x.shape
     logcosh=lambda a:np.logaddexp(a,-a)-np.log(2)
@@ -16,6 +19,7 @@ def mix(theta,x):
     b=np.zeros(n)
     for i in (0,1):
         m=x[:,i::2].shape[1]
+        if not m:continue
         z,v[:,i::2],_=infer(h*x[:,i::2],np.full((n,m-1),lam))
         b+=z-m*np.log(2)-(m-1)*logcosh(lam)
     const=(x!=0).sum(1)*logcosh(h)
