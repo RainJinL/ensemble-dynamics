@@ -37,8 +37,12 @@ git fsck --full
 git log --oneline -8
 ```
 
-snapshot/ 是方便查看的同版文件，不含 .git。切换开发分支前核对版本。只有在确认专用私有远端及权限后才绑定 origin。没有自动推送脚本、自动合并或后台付费调用。
+snapshot/ 是方便查看的同版文件，不含 .git。切换开发分支前核对版本。共享远端为公开仓库 RainJinL/ensemble-dynamics。没有自动推送脚本、自动合并或后台付费调用。
 
 ## 延续研究
 
 完成新一轮提交并在 main 整合后，运行 `python checkpoint.py` 导出带 UTC 时间的本地 ZIP。此导出包含 main 历史和标签，不含其他开发分支。运行前核对 Git 历史、标签和 results 下的数组只含本项目允许归档的资料。若只克隆了 bundle，可先从原始快照复制数组，或将复现输出中的数组复制到当前 results。该脚本不访问网络，也不安排定时任务。
+
+## 许可证
+
+代码与文档采用 [Apache-2.0](LICENSE)，手写数字数据见 [NOTICE](NOTICE.md)。本项目是早期研究，尚无优于 Transformer 的证据。
