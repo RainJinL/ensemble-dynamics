@@ -19,7 +19,7 @@ from evidence import mix
 from experiment import data, scores
 
 RATES = {'1/384': 1 / 384, '1/192': 1 / 192, '1/96': 1 / 96, '1/64': 1 / 64, '1/48': 1 / 48, '1/24': 1 / 24}
-U = uniform(1.).astype(float); rows = []
+U = uniform(1.).astype(float); rows = []; gap = 0.
 for seed in range(1001, 1011):
     t = fit(*data(np.random.default_rng(seed), 384)); th = np.tanh(t[0])
     P = inner(np.tanh(t[1]), np.tanh(t[2]), 1.).astype(float); row = {}
@@ -29,7 +29,8 @@ for seed in range(1001, 1011):
         row[task] = {'global': nll(mix(t, x)[2]['soft']),
                      'tile64': nll(mix(t, x.reshape(-1, 64))[2]['soft'].reshape(x.shape))}
         for k, r in RATES.items():
-            row[task]['ED ' + k] = nll(smooth(ed(P, U, 1.5 * r), th, x)[1])
+            m = smooth(ed(P, U, 1.5 * r), th, x)[1]; row[task]['ED ' + k] = nll(m)
+            gap = max(gap, float(abs(m - local_law.marginal(t, x, 1.5 * r)[0]).max()))   # added after the first run, numbers unchanged
             row[task]['C4 ' + k] = nll(smooth(c4(P, U, r), th, x)[1])
     rows.append(dict(seed=seed, **row))
 
@@ -43,4 +44,6 @@ for k in RATES:
     out[k]['C4_minus_ED'] = {task: line(task, 'C4 ' + k, 'ED ' + k) for task in ('switch', 'steady')}
     print(k, *(f"{m}: switch gain {v['switch_gain_over_tile64']['mean']:.5f}, steady cost {v['steady_cost_over_global']['mean']:.5f} {np.round(v['steady_cost_over_global']['ci95'], 5)};"
                for m, v in out[k].items() if m != 'C4_minus_ED'), 'C4-ED', {a: round(b['mean'], 6) for a, b in out[k]['C4_minus_ED'].items()}, flush=True)
-(HERE / 'rate_sweep.json').write_text(json.dumps(dict(summary=out, rows=rows), indent=1) + '\n')
+out['tile64_steady_cost_over_global'] = line('steady', 'tile64', 'global')     # derived from the same rows, added after the first run
+assert gap < 1e-10; print('ED against local_law.marginal at every rate, max gap', gap)
+(HERE / 'rate_sweep.json').write_text(json.dumps(dict(max_error_vs_local_law=gap, summary=out, rows=rows), indent=1) + '\n')
