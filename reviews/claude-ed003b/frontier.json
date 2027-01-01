@@ -1,0 +1,57 @@
+{
+ "96": {
+  "steady_cost": 0.005017003337187886,
+  "matched_ED_class_change_rate": 0.006517379149022153,
+  "between": [
+   "1/192",
+   "1/96"
+  ],
+  "switch_sliding_minus_matched_ED": {
+   "mean": 0.014786793931505194,
+   "ci95": [
+    0.013295356584582996,
+    0.01627823127842739
+   ],
+   "positive_seeds": 10,
+   "predicted_12_seed_mean": [
+    0.012767378217421143,
+    0.016806209645589244
+   ]
+  },
+  "steady_sliding_minus_matched_ED": 0.0
+ },
+ "64": {
+  "steady_cost": 0.012651992421872782,
+  "matched_ED_class_change_rate": 0.017542508494931212,
+  "between": [
+   "1/64",
+   "1/48"
+  ],
+  "switch_sliding_minus_matched_ED": {
+   "mean": 0.0038180735967275337,
+   "ci95": [
+    0.0027360894922629393,
+    0.004900057701192128
+   ],
+   "positive_seeds": 10,
+   "predicted_12_seed_mean": [
+    0.002353060193748198,
+    0.005283086999706869
+   ]
+  },
+  "steady_sliding_minus_matched_ED": 4.4408920985006264e-17
+ },
+ "32": {
+  "steady_cost": 0.025830728389146983,
+  "note": "outside the ED range"
+ },
+ "chance_formal_C1s_lower_bound_above_zero": {
+  "0.95": 0.8770325,
+  "0.975": 0.826215
+ },
+ "cpu_seconds_512_sequences": {
+  "ED": 0.016837918000000007,
+  "C1": 0.020063189000000037,
+  "C1s": 0.8413832330000002
+ }
+}
